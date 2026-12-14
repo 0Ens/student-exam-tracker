@@ -3,8 +3,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Migrations need a direct (session) connection; DATABASE_URL may be a pooler.
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -30,7 +32,7 @@ model Course {
   @@index([userId])
 }
 
-// type is one of: exam, quiz, assignment, project (SQLite has no enums)
+// type is one of: exam, quiz, assignment, project (checked by the Zod schema)
 model Exam {
   id        Int      @id @default(autoincrement())
   title     String
