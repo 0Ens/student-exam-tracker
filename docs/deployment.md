@@ -1,10 +1,10 @@
 # Deployment (WBS 6.2)
 
-| Part     | Service  | Config                 | Deploys when                    |
-| -------- | -------- | ---------------------- | ------------------------------- |
-| Database | Supabase | (dashboard)            | -                               |
-| API      | Render   | `render.yaml`          | push to `main` and CI passes    |
-| Frontend | Vercel   | `frontend/vercel.json` | push to `main`                  |
+| Part     | Service  | Config                 | Deploys when                 |
+| -------- | -------- | ---------------------- | ---------------------------- |
+| Database | Supabase | (dashboard)            | -                            |
+| API      | Render   | `render.yaml`          | push to `main` and CI passes |
+| Frontend | Vercel   | `frontend/vercel.json` | push to `main`               |
 
 ## 1. Database (Supabase)
 
@@ -13,8 +13,8 @@
    - `DATABASE_URL`: transaction pooler, port **6543**, add
      `?pgbouncer=true&connection_limit=1` at the end.
    - `DIRECT_URL`: session pooler, port **5432** (used by `prisma migrate deploy`).
-   Use the pooler host (`aws-0-<region>.pooler.supabase.com`), not
-   `db.<ref>.supabase.co`, which only works over IPv6.
+     Use the pooler host (`aws-0-<region>.pooler.supabase.com`), not
+     `db.<ref>.supabase.co`, which only works over IPv6.
 3. A free project pauses after a week without use; open the dashboard to wake it.
 
 ## 2. API (Render)

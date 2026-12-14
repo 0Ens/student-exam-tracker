@@ -6,8 +6,15 @@ Web application for tracking courses, exams, deadlines and grades (SWE488 implem
 
 - `backend/` - Node.js + Express REST API (Prisma + PostgreSQL, JWT auth, Zod validation)
 - `frontend/` - React (Vite) single page app
-- `docs/` - API contract (`openapi.yaml`), page flow and wireframes, test plan
-- `.github/workflows/ci.yml` - lint, tests and build on every push and pull request
+- `e2e/` - Cypress end-to-end tests
+- `docs/` - project documents:
+  - `openapi.yaml` - API reference (every endpoint, request and response)
+  - `page-flow.md` - page flow and wireframes
+  - `test-plan.md` - test cases TC-01 to TC-16 and their status
+  - `manual-test.md` - manual checklist before a release
+  - `deployment.md` - Supabase, Render and Vercel setup
+- `.github/workflows/ci.yml` - lint, tests, build, end-to-end tests and a Docker check on every push and pull request
+- `render.yaml`, `frontend/vercel.json` - deployment settings
 
 ## Requirements
 
@@ -80,9 +87,44 @@ cd backend && npm test -- --coverage
 cd frontend && npm test
 ```
 
-Backend tests use a separate PostgreSQL database (`exam_tracker_test`, created by `docker compose up -d db`) that is reset before each run. Set `TEST_DATABASE_URL` to use another one.
+Backend tests use a separate PostgreSQL database (`exam_tracker_test`, created by `docker compose up -d db`) that is reset before each run. Set `TEST_DATABASE_URL` to use another one; its name must contain "test".
 
-## Features so far
+End-to-end tests (Cypress) need the backend and the frontend running (see "Running locally"):
+
+```bash
+cd e2e
+npm install
+npm run cy:run    # headless
+npm run cy:open   # with the Cypress window
+```
+
+Set `CYPRESS_BASE_URL` when the frontend is not on http://localhost:5173.
+
+## API
+
+The API is under `/api`. All endpoints except `/health`, `/auth/register` and `/auth/login` need the header `Authorization: Bearer <token>` (the token comes from login or register). Errors have the form `{ "error": "message" }`, with `details` for validation errors.
+
+| Method           | Path                                  | Purpose                                     |
+| ---------------- | ------------------------------------- | ------------------------------------------- |
+| GET              | `/health`                             | Health check                                |
+| POST             | `/auth/register`, `/login`            | Create an account / log in, returns a token |
+| GET              | `/auth/me`                            | The logged-in user                          |
+| GET, POST        | `/courses`                            | List / add courses                          |
+| GET, PUT, DELETE | `/courses/{id}`                       | One course                                  |
+| GET, POST        | `/courses/{id}/exams`                 | Exams of a course                           |
+| GET              | `/courses/{id}/grade`                 | Average and letter of a course              |
+| GET              | `/exams?q=&courseId=&type=&from=&to=` | Search and filter                           |
+| GET, PUT, DELETE | `/exams/{id}`                         | One exam                                    |
+| GET              | `/grades`                             | All course averages and the GPA             |
+| GET              | `/deadlines`                          | Upcoming and overdue items                  |
+
+The full contract with request and response bodies is in [`docs/openapi.yaml`](docs/openapi.yaml); open it in https://editor.swagger.io to read it.
+
+## Deployment
+
+The database is on Supabase, the API on Render (`render.yaml`) and the frontend on Vercel. A push to `main` deploys both after CI passes. Setup steps and the smoke test: [`docs/deployment.md`](docs/deployment.md).
+
+## Features
 
 | Feature                             | Status |
 | ----------------------------------- | ------ |
