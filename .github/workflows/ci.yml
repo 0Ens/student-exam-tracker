@@ -12,6 +12,22 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: exam_tracker_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/exam_tracker_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,18 +65,41 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     needs: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: exam_tracker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - name: Build the backend image
         run: docker build -t exam-tracker-api backend
-      - name: Start the container and call the health check
+      - name: Start the container, apply the migrations and call the health check
         run: |
-          docker run -d --name api -p 4000:4000 \
+          # --network host: the container reaches the postgres service on localhost
+          docker run -d --name api --network host \
+            -e DATABASE_URL=postgresql://postgres:postgres@localhost:5432/exam_tracker \
+            -e DIRECT_URL=postgresql://postgres:postgres@localhost:5432/exam_tracker \
             -e JWT_SECRET=ci-secret-that-is-at-least-32-characters \
             -e CORS_ORIGIN=http://localhost:5173 \
             exam-tracker-api
           for i in $(seq 1 20); do
-            curl -fs http://localhost:4000/api/health && exit 0
+            if curl -fs http://localhost:4000/api/health; then
+              # A register call shows that the migrations ran on PostgreSQL
+              curl -fs -X POST http://localhost:4000/api/auth/register \
+                -H 'Content-Type: application/json' \
+                -d '{"name":"CI","email":"ci@example.com","password":"password123"}' && exit 0
+              break
+            fi
             sleep 2
           done
           docker logs api
