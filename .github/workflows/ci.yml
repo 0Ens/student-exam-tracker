@@ -107,18 +107,32 @@ jobs:
           npm run build
         env:
           VITE_API_URL: http://localhost:4000/api
+      # The servers are started here and polled with curl: the wait-on of the
+      # Cypress action gives up on the first refused connection.
+      - name: Start the API and the frontend
+        run: |
+          nohup npm --prefix backend start > api.log 2>&1 &
+          nohup npm --prefix frontend run preview -- --port 4173 --strictPort > web.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fs http://localhost:4000/api/health > /dev/null && curl -fs http://localhost:4173 > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat api.log web.log
+          exit 1
       - name: Run Cypress
         uses: cypress-io/github-action@v6
         with:
           working-directory: e2e
-          start: npm --prefix ../backend start, npm --prefix ../frontend run preview -- --port 4173 --strictPort
-          wait-on: 'http://localhost:4000/api/health, http://localhost:4173'
-          wait-on-timeout: 120
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: cypress-screenshots
-          path: e2e/cypress/screenshots
+          name: cypress-results
+          path: |
+            e2e/cypress/screenshots
+            api.log
+            web.log
 
   docker:
     runs-on: ubuntu-latest
