@@ -12,7 +12,7 @@ Every functional requirement (FR1-FR7) has at least one test case. Test cases co
 | End-to-end        | Cypress                        | `e2e/` (S5)                  |
 | Manual            | Checklist                      | 14-17 Dec                    |
 
-API tests run against a separate SQLite database (`test.db`) that is reset before every run, so they never touch development data.
+API tests run against a separate PostgreSQL database (`exam_tracker_test`) that is reset before every run, so they never touch development data.
 
 ## Test cases
 
@@ -39,7 +39,7 @@ API tests run against a separate SQLite database (`test.db`) that is reset befor
 
 | Suite             | Tests | Result | Coverage                    |
 | ----------------- | ----- | ------ | --------------------------- |
-| Backend (Jest)    | 127   | Pass   | 99.4% lines, 92.0% branches |
+| Backend (Jest)    | 128   | Pass   | 99.4% lines, 92.1% branches |
 | Frontend (Vitest) | 66    | Pass   | -                           |
 
 Test cases TC-01 to TC-14 are automated. TC-07 and TC-08 are tested on the API and on the exams page; the page also blocks a weight over 100% before it calls the API.
