@@ -2,6 +2,10 @@
 
 const MIN_SECRET_LENGTH = 32;
 const EXAMPLE_SECRETS = ['change-me', 'test-secret'];
+// DATABASE_URL is used by the app (it may be a pooler, e.g. Supabase port 6543),
+// DIRECT_URL by "prisma migrate deploy" (a direct or session connection).
+const DATABASE_VARS = ['DATABASE_URL', 'DIRECT_URL'];
+const POSTGRES_URL = /^postgres(ql)?:\/\//;
 
 // Returns a list of problems. An empty list means the settings are fine.
 // Outside production nothing is checked, so local development stays simple.
@@ -9,8 +13,12 @@ function checkProductionEnv(env) {
   if (env.NODE_ENV !== 'production') return [];
 
   const problems = [];
-  if (!env.DATABASE_URL) {
-    problems.push('DATABASE_URL is not set');
+  for (const name of DATABASE_VARS) {
+    if (!env[name]) {
+      problems.push(`${name} is not set`);
+    } else if (!POSTGRES_URL.test(env[name])) {
+      problems.push(`${name} must be a PostgreSQL address (postgresql://...)`);
+    }
   }
   const secret = env.JWT_SECRET || '';
   if (EXAMPLE_SECRETS.includes(secret)) {
