@@ -1,0 +1,37 @@
+# Local development: PostgreSQL + the backend API.
+#   docker compose up -d db     -> only the database (for npm run dev / npm test)
+#   docker compose up --build   -> database and API on http://localhost:4000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: exam_tracker
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the second database used by the backend tests
+      - ./backend/scripts/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d exam_tracker']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/exam_tracker
+      DIRECT_URL: postgresql://postgres:postgres@db:5432/exam_tracker
+      JWT_SECRET: local-docker-secret-at-least-32-characters
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - '4000:4000'
+
+volumes:
+  pgdata:

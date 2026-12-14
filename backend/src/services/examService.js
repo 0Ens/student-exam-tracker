@@ -55,8 +55,8 @@ async function deleteExam(userId, rawId) {
 }
 
 // Search and filter over all exams of the user (FR6). Text is matched
-// against the exam title and the course code and name (SQLite LIKE,
-// so it does not care about upper or lower case for a-z).
+// against the exam title and the course code and name, ignoring upper and
+// lower case (PostgreSQL ILIKE).
 function searchExams(userId, { q, courseId, type, from, to } = {}) {
   const where = { course: { userId } };
   if (courseId) where.courseId = courseId;
@@ -64,9 +64,9 @@ function searchExams(userId, { q, courseId, type, from, to } = {}) {
   if (from || to) where.date = { ...(from && { gte: from }), ...(to && { lte: to }) };
   if (q) {
     where.OR = [
-      { title: { contains: q } },
-      { course: { code: { contains: q } } },
-      { course: { name: { contains: q } } },
+      { title: { contains: q, mode: 'insensitive' } },
+      { course: { code: { contains: q, mode: 'insensitive' } } },
+      { course: { name: { contains: q, mode: 'insensitive' } } },
     ];
   }
   return prisma.exam.findMany({

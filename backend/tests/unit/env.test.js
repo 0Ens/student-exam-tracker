@@ -7,7 +7,8 @@ const {
 
 const goodEnv = {
   NODE_ENV: 'production',
-  DATABASE_URL: 'file:/data/app.db',
+  DATABASE_URL: 'postgresql://app:pw@pooler.example.com:6543/postgres?pgbouncer=true',
+  DIRECT_URL: 'postgres://app:pw@pooler.example.com:5432/postgres',
   JWT_SECRET: 'x'.repeat(MIN_SECRET_LENGTH),
   CORS_ORIGIN: 'https://exam-tracker.vercel.app',
 };
@@ -22,9 +23,21 @@ describe('checkProductionEnv', () => {
     expect(checkProductionEnv(goodEnv)).toEqual([]);
   });
 
-  it('needs a database address', () => {
+  it('needs both database addresses', () => {
     expect(checkProductionEnv({ ...goodEnv, DATABASE_URL: '' })).toEqual([
       'DATABASE_URL is not set',
+    ]);
+    expect(checkProductionEnv({ ...goodEnv, DIRECT_URL: undefined })).toEqual([
+      'DIRECT_URL is not set',
+    ]);
+  });
+
+  it('rejects a database address that is not PostgreSQL', () => {
+    expect(checkProductionEnv({ ...goodEnv, DATABASE_URL: 'file:/data/app.db' })).toEqual([
+      'DATABASE_URL must be a PostgreSQL address (postgresql://...)',
+    ]);
+    expect(checkProductionEnv({ ...goodEnv, DIRECT_URL: 'mysql://x' })).toEqual([
+      'DIRECT_URL must be a PostgreSQL address (postgresql://...)',
     ]);
   });
 
@@ -49,7 +62,7 @@ describe('checkProductionEnv', () => {
   });
 
   it('lists every problem at once', () => {
-    expect(checkProductionEnv({ NODE_ENV: 'production' })).toHaveLength(3);
+    expect(checkProductionEnv({ NODE_ENV: 'production' })).toHaveLength(4);
   });
 });
 
