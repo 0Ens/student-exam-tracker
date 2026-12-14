@@ -1,8 +1,5 @@
 // Loaded before every test file: use a separate database and a fixed secret.
-// Start it with "docker compose up -d db" (see the README) or set TEST_DATABASE_URL.
-const TEST_DB =
-  process.env.TEST_DATABASE_URL ||
-  'postgresql://postgres:postgres@localhost:5432/exam_tracker_test';
+const { TEST_DB } = require('./testDb');
 
 process.env.DATABASE_URL = TEST_DB;
 process.env.DIRECT_URL = TEST_DB;
