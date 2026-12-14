@@ -1,4 +1,6 @@
-# Local development: PostgreSQL + the backend API.
+# Local development only: PostgreSQL + the backend API.
+# Do not use this file for an online instance: the passwords and the default
+# JWT secret below are public. Production settings are in the README.
 #   docker compose up -d db     -> only the database (for npm run dev / npm test)
 #   docker compose up --build   -> database and API on http://localhost:4000
 services:
@@ -28,7 +30,7 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/exam_tracker
       DIRECT_URL: postgresql://postgres:postgres@db:5432/exam_tracker
-      JWT_SECRET: local-docker-secret-at-least-32-characters
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-at-least-32-characters}
       CORS_ORIGIN: http://localhost:5173
     ports:
       - '4000:4000'
