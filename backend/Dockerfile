@@ -19,8 +19,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -
 
 ENV NODE_ENV=production \
     NPM_CONFIG_UPDATE_NOTIFIER=false \
-    PORT=4000 \
-    DATABASE_URL="file:/data/app.db"
+    PORT=4000
+# DATABASE_URL and DIRECT_URL (PostgreSQL) are given when the container starts.
 
 COPY --from=build /app/node_modules ./node_modules
 COPY package.json ./
@@ -28,11 +28,8 @@ COPY prisma ./prisma
 COPY scripts ./scripts
 COPY src ./src
 
-# The SQLite file lives in /data, so it can be kept in a volume.
 # The app runs as the "node" user, not as root.
-RUN mkdir -p /data && chown -R node:node /data
 USER node
-VOLUME /data
 
 EXPOSE 4000
 
