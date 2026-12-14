@@ -23,6 +23,10 @@ Database (PostgreSQL 16 on localhost:5432, with `exam_tracker` and `exam_tracker
 docker compose up -d db
 ```
 
+> Moving from SQLite: an older `backend/.env` still has `DATABASE_URL="file:./dev.db"`.
+> Copy the `DATABASE_URL` and `DIRECT_URL` lines from `backend/.env.example` into it,
+> then run `npm run db:migrate`. The old `prisma/*.db` files can be deleted.
+
 Backend (http://localhost:4000):
 
 ```bash
