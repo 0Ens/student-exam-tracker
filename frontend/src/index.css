@@ -283,6 +283,12 @@ h2 {
   font-size: 0.9rem;
 }
 
+/* A long course name must not push the select out of its column */
+.search-form input,
+.search-form select {
+  min-width: 0;
+}
+
 .search-form .search-text {
   grid-column: 1 / -1;
 }
