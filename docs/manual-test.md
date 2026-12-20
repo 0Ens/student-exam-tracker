@@ -58,6 +58,6 @@ Mark each line with `[x]`, and write any problem in the bug table at the end.
 
 ## Bugs found (WBS 5.7)
 
-| #   | Page / step           | What happened | Severity | Fixed in |
-| --- | --------------------- | ------------- | -------- | -------- |
-|     | none found (runs 1-3) |               |          |          |
+| #   | Page / step     | What happened                                                                                      | Severity | Fixed in  |
+| --- | --------------- | -------------------------------------------------------------------------------------------------- | -------- | --------- |
+| 1   | Search (laptop) | A long course name pushed the Course filter over the Type filter. Found on 20 Dec, after runs 1-3. | Low      | `58dbd90` |
