@@ -17,26 +17,26 @@ API tests run against a separate PostgreSQL database (`exam_tracker_test`) that 
 
 ## Test cases
 
-| ID    | Req.     | Test                                        | Expected result                                            | Level         | Status                                               |
-| ----- | -------- | ------------------------------------------- | ---------------------------------------------------------- | ------------- | ---------------------------------------------------- |
-| TC-01 | FR1      | Register with a valid e-mail and password   | Account is created, user goes to the dashboard             | API, UI       | Automated, passing                                   |
-| TC-02 | FR1      | Register with an e-mail that already exists | Error message, no new account                              | API, UI       | Automated, passing                                   |
-| TC-03 | FR1, FR7 | Open a protected page without logging in    | Access denied                                              | API, UI       | Automated, passing                                   |
-| TC-04 | FR1      | Log in with a wrong password, then log out  | Error message; after logout the dashboard cannot be opened | API, UI       | Automated, passing                                   |
-| TC-05 | FR2      | Add, edit and delete a course               | The course list changes correctly                          | API, UI       | Automated, passing                                   |
-| TC-06 | FR2      | Add a course without a name                 | Error message, nothing is saved                            | API, UI       | Automated, passing                                   |
-| TC-07 | FR3      | Add an exam with date and weight 30%        | The exam is shown under the course                         | API, UI       | Automated, passing                                   |
-| TC-08 | FR3      | Total weight of a course is more than 100%  | Error message                                              | API, UI       | Automated, passing                                   |
-| TC-09 | FR4      | Dashboard with past and future exams        | Sorted by date, past ones marked as overdue                | Unit, API, UI | Automated, passing                                   |
-| TC-10 | FR5      | Grades 80 (40%) and 60 (60%)                | Course average is 68                                       | Unit, API, UI | Automated, passing                                   |
-| TC-11 | FR5      | Two courses with different credits          | GPA is calculated using credits                            | Unit, API     | Automated, passing                                   |
-| TC-12 | FR6      | Filter by course and by type "exam"         | Only matching items are shown                              | API, UI       | Automated, passing                                   |
-| TC-13 | FR6      | Search for something that does not exist    | "No results" message                                       | API, UI       | Automated, passing                                   |
-| TC-14 | FR7      | User B tries to open user A's course        | Not allowed, no data is shown                              | API           | Automated, passing                                   |
-| TC-15 | NFR      | Open the app on a phone and on a laptop     | The layout works on both                                   | E2E, Manual   | Automated (phone width), manual check before release |
-| TC-16 | NFR      | After deployment, open the site and log in  | Site works online                                          | Smoke, Manual | Script ready, runs after deployment                  |
+| ID    | Req.     | Test                                        | Expected result                                            | Level         | Status                                      |
+| ----- | -------- | ------------------------------------------- | ---------------------------------------------------------- | ------------- | ------------------------------------------- |
+| TC-01 | FR1      | Register with a valid e-mail and password   | Account is created, user goes to the dashboard             | API, UI       | Automated, passing                          |
+| TC-02 | FR1      | Register with an e-mail that already exists | Error message, no new account                              | API, UI       | Automated, passing                          |
+| TC-03 | FR1, FR7 | Open a protected page without logging in    | Access denied                                              | API, UI       | Automated, passing                          |
+| TC-04 | FR1      | Log in with a wrong password, then log out  | Error message; after logout the dashboard cannot be opened | API, UI       | Automated, passing                          |
+| TC-05 | FR2      | Add, edit and delete a course               | The course list changes correctly                          | API, UI       | Automated, passing                          |
+| TC-06 | FR2      | Add a course without a name                 | Error message, nothing is saved                            | API, UI       | Automated, passing                          |
+| TC-07 | FR3      | Add an exam with date and weight 30%        | The exam is shown under the course                         | API, UI       | Automated, passing                          |
+| TC-08 | FR3      | Total weight of a course is more than 100%  | Error message                                              | API, UI       | Automated, passing                          |
+| TC-09 | FR4      | Dashboard with past and future exams        | Sorted by date, past ones marked as overdue                | Unit, API, UI | Automated, passing                          |
+| TC-10 | FR5      | Grades 80 (40%) and 60 (60%)                | Course average is 68                                       | Unit, API, UI | Automated, passing                          |
+| TC-11 | FR5      | Two courses with different credits          | GPA is calculated using credits                            | Unit, API     | Automated, passing                          |
+| TC-12 | FR6      | Filter by course and by type "exam"         | Only matching items are shown                              | API, UI       | Automated, passing                          |
+| TC-13 | FR6      | Search for something that does not exist    | "No results" message                                       | API, UI       | Automated, passing                          |
+| TC-14 | FR7      | User B tries to open user A's course        | Not allowed, no data is shown                              | API           | Automated, passing                          |
+| TC-15 | NFR      | Open the app on a phone and on a laptop     | The layout works on both                                   | E2E, Manual   | Passed (E2E at phone width, manual 20 Dec)  |
+| TC-16 | NFR      | After deployment, open the site and log in  | Site works online                                          | Smoke, Manual | Passed (smoke and cold start check, 20 Dec) |
 
-## Current status (14 Dec 2026)
+## Current status (20 Dec 2026)
 
 | Suite             | Tests | Result | Coverage                     |
 | ----------------- | ----- | ------ | ---------------------------- |
@@ -53,6 +53,11 @@ Test cases TC-01 to TC-14 are automated. TC-07 and TC-08 are tested on the API a
 - TC-16: `backend/scripts/smoke.js` checks the deployed API and frontend (health, CORS, register, login, a course and an exam).
 
 The Cypress tests run in CI (`e2e` job) against a real PostgreSQL database, the built API and the built frontend. The backend tests also check that they only ever reset a database whose name contains "test".
+
+## Known limitations
+
+- The API runs on Render's free plan, which puts it to sleep after 15 minutes without requests. The first request after that is slow (about 15 seconds when measured on 20 Dec, sometimes longer); later requests are normal.
+- The database is on Supabase's free plan, which pauses a project after about a week without use. It has to be resumed in the Supabase dashboard before a demo.
 
 ## Entry and exit criteria
 
