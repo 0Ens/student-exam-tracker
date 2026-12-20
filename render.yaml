@@ -1,0 +1,31 @@
+# Render blueprint for the backend API (WBS 6.2).
+# Render builds backend/Dockerfile from the main branch and deploys again
+# after every push to main, once the GitHub checks (CI) have passed.
+# The database is on Supabase; its addresses and the frontend address are
+# entered in the Render dashboard (sync: false), never in this file.
+services:
+  - type: web
+    name: exam-tracker-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeployTrigger: checksPass
+    envVars:
+      # Supabase transaction pooler (port 6543, ?pgbouncer=true&connection_limit=1)
+      - key: DATABASE_URL
+        sync: false
+      # Supabase session pooler (port 5432), used by "prisma migrate deploy"
+      - key: DIRECT_URL
+        sync: false
+      # The Vercel address of the frontend, e.g. https://exam-tracker.vercel.app
+      - key: CORS_ORIGIN
+        sync: false
+      # A random secret made by Render (longer than 32 characters)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d

@@ -145,36 +145,38 @@ export default function DashboardPage() {
 
       <div className="card">
         <h2>Course averages</h2>
-        <table className="grades-table">
-          <thead>
-            <tr>
-              <th scope="col">Course</th>
-              <th scope="col">Credits</th>
-              <th scope="col">Average</th>
-              <th scope="col">Letter</th>
-            </tr>
-          </thead>
-          <tbody>
-            {grades.courses.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  <Link to={`/courses/${c.id}`}>{c.code}</Link> {c.name}
-                </td>
-                <td>{c.credits}</td>
-                <td>
-                  {c.average === null ? (
-                    <span className="muted">No grades</span>
-                  ) : (
-                    <>
-                      {c.average} <span className="muted">({c.gradedWeight}% graded)</span>
-                    </>
-                  )}
-                </td>
-                <td>{c.letter ?? '-'}</td>
+        <div className="grades-scroll">
+          <table className="grades-table">
+            <thead>
+              <tr>
+                <th scope="col">Course</th>
+                <th scope="col">Credits</th>
+                <th scope="col">Average</th>
+                <th scope="col">Letter</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {grades.courses.map((c) => (
+                <tr key={c.id}>
+                  <td>
+                    <Link to={`/courses/${c.id}`}>{c.code}</Link> {c.name}
+                  </td>
+                  <td>{c.credits}</td>
+                  <td>
+                    {c.average === null ? (
+                      <span className="muted">No grades</span>
+                    ) : (
+                      <>
+                        {c.average} <span className="muted">({c.gradedWeight}% graded)</span>
+                      </>
+                    )}
+                  </td>
+                  <td>{c.letter ?? '-'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
         <p className="muted small">
           The average only uses graded items. The GPA uses a 4.0 scale (AA = 4.0 ... FF = 0) and is
           weighted by credits.
